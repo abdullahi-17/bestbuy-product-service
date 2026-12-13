@@ -1,35 +1,25 @@
-# product-service
+# RetailOps | Product Service
 
-This is a Rust app that simulates a product catalog. It is meant to be used in conjunction with the store-front and store-admin apps.
+Store Front and Store Admin use this Rust API to read the same electronics catalogue. The service loads 12 products from [src/data.rs](src/data.rs) into memory at startup. Employees can add, edit or delete products. Restarting the service restores the original catalogue, so changes made during a demo are temporary.
 
-This app is a simple REST API that allows you to get a list of products, get a single product, update a product, and add a product.
+## Run locally
 
-Products are loaded into memory and not persisted. So if the app is restarted, the products will be reloaded.
-
-## Running the app locally
-
-The app does not rely on any other services, so you can run it locally without any other services running.
-
-### Prerequisites
-
-- [Rust](https://www.rust-lang.org/tools/install)
-
-### Running the app
-
-To run the app, clone the repo, open a terminal, and navigate to the `product-service` directory. Then run the following command:
+Install [Rust](https://www.rust-lang.org/tools/install) and run the service from this directory. The catalogue works without the order queue or database.
 
 ```bash
 cargo run
 ```
 
-When the app is running, you should see output similar to the following:
+The API listens on port 3002. Open [health](http://localhost:3002/health), then [the catalogue](http://localhost:3002/). In a fresh instance, [product 4](http://localhost:3002/4) should be a PlayStation 5 priced at $649.99 CAD.
 
-```text
-    Finished dev [unoptimized + debuginfo] target(s) in 0.16s
-     Running `target/debug/product-service`
-Listening on http://0.0.0.0:3002
-[2023-06-28T02:44:47Z INFO  actix_server::builder] starting 16 workers
-[2023-06-28T02:44:47Z INFO  actix_server::server] Actix runtime found; starting in Actix runtime
-```
+Use [test-product-service.http](./test-product-service.http) with the VS Code [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) extension to try the requests against a local instance. The add, update and delete requests change the in-memory catalogue.
 
-Using the [`test-product-service.http`](./test-product-service.http) file in the root of the repo, you can test the API. However, you will need to use VS Code and have the [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) extension installed.
+## Optional starter features
+
+The AI routes need a separate service. Manual catalogue edits work without it. RetailOps starts with the [WebAssembly rules engine](WASM_RULES_ENGINE.md) disabled. Run `cargo test --locked` to check the three host tests against the compiled component in `tests/rule_engine.wasm`.
+
+## Deployment and project credits
+
+A push to main runs the [deployment workflow](.github/workflows/deploy.yaml). It publishes a Docker image tagged with the commit hash, updates product-service in the retailops namespace and waits for AKS to finish the rollout. [View the recorded deployment](https://github.com/abdullahi-17/bestbuy-product-service/actions/runs/49057216170).
+
+I adapted the Lab 8 Algonquin Pet Store code for the CST8915 Best Buy project. The [project report](https://github.com/abdullahi-17/CST8915-FInal-Project#starter-code-and-ai-use) links the starter versions and describes how I used ChatGPT and Codex for development, testing and documentation.

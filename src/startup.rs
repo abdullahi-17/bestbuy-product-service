@@ -22,8 +22,8 @@ pub fn run(mut settings: Settings) -> Result<Server, std::io::Error> {
 
     
     let product_state = web::Data::new(AppState {
-        products: Mutex::new(products.to_vec()),
-        settings: settings,
+        products: Mutex::new(products),
+        settings,
     });
 
     let server = HttpServer::new(move || {

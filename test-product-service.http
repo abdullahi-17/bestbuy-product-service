@@ -1,93 +1,71 @@
-### Get product service health
+### Health
 GET /health
 Host: localhost:3002
 
-### Get products
+### List the electronics catalogue
 GET /
 Host: localhost:3002
 
-### Add product
+### Add a test product to a fresh local catalogue
 POST /
 Host: localhost:3002
 Content-Type: application/json
 
 {
-    "id": 0,
-    "name": "Where My Dogs At Collar Tag",
-    "price": 5.99,
-    "description": "Ensure your furry friend always finds their way home with this Where My Dogs At Collar Tag. This tag is made of durable metal and features a fun design that will make your dog the talk of the town. It also includes a metal ring that makes it easy to attach to your dog's collar.",
-    "image": "/placeholder.png"
+  "id": 0,
+  "name": "USB-C charging cable",
+  "price": 19.99,
+  "description": "Two-metre USB-C cable for phones and tablets.",
+  "image": ""
 }
 
-### Update product with too short of a description
+### Use the ID returned by POST before updating or deleting. A fresh catalogue starts with 12 products.
+@testId = 13
+
+### Update the test price
 PUT /
 Host: localhost:3002
 Content-Type: application/json
 
 {
-    "id": 11,
-    "name": "Where My Dogs At Digital Collar Tag",
-    "price": 105.99,
-    "description": "Tag your dog",
-    "image": "/placeholder.png"
+  "id": {{testId}},
+  "name": "USB-C charging cable",
+  "price": 17.99,
+  "description": "Two-metre USB-C cable for phones and tablets.",
+  "image": ""
 }
 
-### Update product with invalid price
-PUT /
-Host: localhost:3002
-Content-Type: application/json
-
-{
-    "id": 11,
-    "name": "Where My Dogs At Digital Collar Tag",
-    "price": 105.99,
-    "description": "Ensure your furry friend always finds their way home with this Where My Dogs At Digital Collar Tag. This digital tag uses low energy bluetooth to connect to your phone and features a fun design that will make your dog the talk of the town. It also includes a metal ring that makes it easy to attach to your dog's collar.",
-    "image": "/placeholder.png"
-}
-
-### Update product
-PUT /
-Host: localhost:3002
-Content-Type: application/json
-
-{
-    "id": 11,
-    "name": "Where My Dogs At Digital Collar Tag",
-    "price": 5.99,
-    "description": "Ensure your furry friend always finds their way home with this Where My Dogs At Digital Collar Tag. This digital tag uses low energy bluetooth to connect to your phone and features a fun design that will make your dog the talk of the town. It also includes a metal ring that makes it easy to attach to your dog's collar.",
-    "image": "/placeholder.png"
-}
-
-### Get product by id
-GET /11
+### Check the saved price
+GET /{{testId}}
 Host: localhost:3002
 
-### Delete product by id
-DELETE /11 
+### Delete only the test product
+DELETE /{{testId}}
 Host: localhost:3002
 
-### Get ai service health
+### Optional AI service health
 GET /ai/health
 Host: localhost:3002
 
-### Get product description from ai service
+### Optional description request
 POST /ai/generate/description
 Host: localhost:3002
 Content-Type: application/json
 
 {
-    "name": "Seafarer's Tug Rope",
-    "tags": ["toy","dog"]
+  "name": "USB-C charging cable",
+  "tags": [
+    "charging",
+    "USB-C"
+  ]
 }
 
-
-### Get product image from ai service
+### Optional image request
 POST /ai/generate/image
 Host: localhost:3002
 Content-Type: application/json
 
 {
-    "name": "Seafarer's Tug Rope",
-    "description": "Engage your pup in a game of tug-of-war with the Seafarer's Tug Rope. Made from durable materials, this toy is perfect for interactive playtime and bonding with your furry friend."
+  "name": "USB-C charging cable",
+  "description": "Two-metre USB-C cable for phones and tablets."
 }
-

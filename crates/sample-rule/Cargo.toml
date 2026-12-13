@@ -5,7 +5,7 @@ edition = "2021"
 
 [package.metadata.component]
 package = "component:sample-rule"
-target = { path = "../product-service/rule_engine.wit", world="rule" }
+target = { path = "../../rule_engine.wit", world="rule" }
 
 [package.metadata.component.dependencies]
 
