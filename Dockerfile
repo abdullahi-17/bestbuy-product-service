@@ -1,18 +1,19 @@
-FROM rust:1.99-bookworm AS builder
+FROM rust:1.99-alpine AS builder
 
 WORKDIR /product-service
 
 COPY . ./
 
+RUN apk add --no-cache build-base openssl-dev pkgconf
+ENV RUSTFLAGS="-C target-feature=-crt-static"
 RUN cargo build --locked --release
 
-FROM debian:bookworm-slim AS runner
+FROM alpine:latest AS runner
 WORKDIR /app
 
 ARG APP_VERSION=0.1.0
 
-# Not ideal but needed to execute health checks in docker-compose
-RUN apt-get update && apt-get install -y --no-install-recommends wget libssl3 && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates libgcc libssl3
 
 COPY --from=builder /product-service/target/release/product-service /app
 
