@@ -4,7 +4,7 @@ interface types {
     record product {
         id: s32,
         name: string,
-        price: float32,
+        price: f32,
         description: string,
         image: string,
     }

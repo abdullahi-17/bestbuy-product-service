@@ -1,10 +1,14 @@
-# RetailOps | Product Service
+# RetailOps | Product service
 
-Store Front and Store Admin use this Rust API to read the same electronics catalogue. The service loads 12 products from [src/data.rs](src/data.rs) into memory at startup. Employees can add, edit or delete products. Restarting the service restores the original catalogue, so changes made during a demo are temporary.
+[Azure Kubernetes Platform](https://github.com/abdullahi-17/CST8915-FInal-Project) · [Deployment evidence](https://github.com/abdullahi-17/bestbuy-product-service/actions/runs/49065064542)
+
+Store Front and Store Admin share this Rust API. A fresh instance starts with [12 electronics products](src/data.rs). The first successful change writes a JSON snapshot to `.retailops/catalogue.json`. Set CATALOGUE_PATH to choose a writable location. The service loads that snapshot on restart. If the snapshot is unreadable, startup fails instead of silently resetting edits.
+
+Use one writer per snapshot. A container needs a persistent volume for the file to survive replacement. Multiple replicas need shared transactional storage before scaling. Use a separate test path for destructive tests.
 
 ## Run locally
 
-Install [Rust](https://www.rust-lang.org/tools/install) and run the service from this directory. The catalogue works without the order queue or database.
+Install [Rust](https://www.rust-lang.org/tools/install) 1.99 and run the service from this directory. The catalogue works without the order queue or database.
 
 ```bash
 cargo run
@@ -12,14 +16,20 @@ cargo run
 
 The API listens on port 3002. Open [health](http://localhost:3002/health), then [the catalogue](http://localhost:3002/). In a fresh instance, [product 4](http://localhost:3002/4) should be a PlayStation 5 priced at $649.99 CAD.
 
-Use [test-product-service.http](./test-product-service.http) with the VS Code [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) extension to try the requests against a local instance. The add, update and delete requests change the in-memory catalogue.
+Use [test-product-service.http](test-product-service.http) with a disposable catalogue. Successful changes persist on disk.
 
 ## Optional starter features
 
 The AI routes need a separate service. Manual catalogue edits work without it. RetailOps starts with the [WebAssembly rules engine](WASM_RULES_ENGINE.md) disabled. Run `cargo test --locked` to check the three host tests against the compiled component in `tests/rule_engine.wasm`.
 
+## Developer checks
+
+Use [the example](.env.example) as a reference for local shell variables. The Makefile does not load it automatically. Run `make check` to verify this service and `make run` to start it with the settings above. The catalogue runs without Azure.
+
 ## Deployment and project credits
 
-A push to main runs the [deployment workflow](.github/workflows/deploy.yaml). It publishes a Docker image tagged with the commit hash, updates product-service in the retailops namespace and waits for AKS to finish the rollout. [View the recorded deployment](https://github.com/abdullahi-17/bestbuy-product-service/actions/runs/49057216170).
+[Service CI](.github/workflows/ci.yaml) runs on pull requests targeting main, pushes to main and manual verification. It scans the source, dependency locks and Dockerfile, runs the local checks, then builds and scans a Docker image on the runner. The image stays on the runner.
 
-I adapted the Lab 8 Algonquin Pet Store code for the CST8915 Best Buy project. The [project report](https://github.com/abdullahi-17/CST8915-FInal-Project#starter-code-and-ai-use) links the starter versions and describes how I used ChatGPT and Codex for development, testing and documentation.
+[Publish and deploy](.github/workflows/deploy.yaml) is manual. It requires main, explicit confirmation, the repository variable `ENABLE_AKS_DEPLOY=true` and a successful verification job. The rebuilt release image must pass a second scan before Docker Hub login. Leave the variable unset for the retired Azure environment. The recorded deployment above predates this change.
+
+I adapted the Algonquin Pet Store starter code for CST8915. See [starter versions and AI assistance](https://github.com/abdullahi-17/CST8915-FInal-Project#starter-code-and-ai-use) for the original sources and my contributions.

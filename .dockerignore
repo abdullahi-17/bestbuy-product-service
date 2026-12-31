@@ -4,3 +4,11 @@
 .env.*
 !.env.example
 .git
+.retailops
+.github
+**/.npmrc
+**/*.pem
+**/*.key
+**/kubeconfig
+**/.env
+**/.env.*

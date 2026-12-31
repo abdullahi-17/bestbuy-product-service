@@ -6,15 +6,15 @@ Run `cargo test --locked` from the Product Service root. The tests load `tests/r
 
 ## Rebuild the fixture
 
-The two rule crates share `rule_engine.wit`. The second rule checks the price and then passes the product to the first rule for description validation. The paths in `config.yml` assume the repository root.
+The original fixture imported prerelease WASI interfaces. The Wasmtime 36 host uses stable WASI Preview 2. Both guest crates use wit-bindgen with the shared `rule_engine.wit` interface. The second rule checks the price and then passes the product to the first rule for description validation.
 
-I used Rust 1.80.0 with the legacy wasm32-wasi target, [cargo-component 0.5.0](https://github.com/bytecodealliance/cargo-component/releases/tag/v0.5.0) and [wasm-tools 1.264.0](https://github.com/bytecodealliance/wasm-tools/releases/tag/v1.264.0). Put the two utilities on PATH before rebuilding. The compose command still works in this version, although it prints a deprecation warning.
+Run these commands from the repository root with Rust 1.99 and [wasm-tools 1.264.0](https://github.com/bytecodealliance/wasm-tools/releases/tag/v1.264.0) on PATH. The compose command prints a deprecation warning in this version.
 
-```bash
-rustup toolchain install 1.80.0 --profile minimal --target wasm32-wasi
-(cd crates/sample-rule && cargo +1.80.0 component build --release --locked)
-(cd crates/second-rule && cargo +1.80.0 component build --release --locked)
-wasm-tools compose -o tests/rule_engine.wasm -c config.yml crates/second-rule/target/wasm32-wasi/release/second_rule.wasm
+```sh
+rustup target add wasm32-wasip2
+cargo build --manifest-path crates/sample-rule/Cargo.toml --target wasm32-wasip2 --release --locked
+cargo build --manifest-path crates/second-rule/Cargo.toml --target wasm32-wasip2 --release --locked
+wasm-tools compose -o tests/rule_engine.wasm -c config.yml crates/second-rule/target/wasm32-wasip2/release/second_rule.wasm
 wasm-tools validate tests/rule_engine.wasm
 cargo test --locked
 ```

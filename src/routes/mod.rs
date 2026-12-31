@@ -26,5 +26,18 @@ async fn read_product(
         }
         body.extend_from_slice(&chunk);
     }
-    Ok(serde_json::from_slice(&body)?)
+    let product: crate::model::Product = serde_json::from_slice(&body)
+        .map_err(|_| actix_web::error::ErrorBadRequest("Invalid product"))?;
+    let cents = f64::from(product.price) * 100.0;
+    if product.name.trim().is_empty()
+        || product.description.trim().is_empty()
+        || !cents.is_finite()
+        || cents < 0.99
+        || (cents.round() / 100.0) as f32 != product.price
+    {
+        return Err(actix_web::error::ErrorBadRequest(
+            "Check product name, description and price",
+        ));
+    }
+    Ok(product)
 }
